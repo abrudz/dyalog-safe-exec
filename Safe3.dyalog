@@ -18,7 +18,7 @@
     (covers covered)←coverdefs
     ValidTokens←covered
     ValidTokens,←'⍺⍵¯.⍬{}⊣⌷¨⍨[/⌿\⍀<≤=≥>≠∨∧-+÷×?∊⍴~↑↓⍳○*⌈⌊∇∘(⊂⊃∩∪⊥⊤|;,⍱⍲⍒⍋⍉⌽⊖⍟⌹⍤⍥⌸!⍪≡≢^∣:⍷⋄←⍝)]⊢⊣⍠⊆⍸⌺@⍛'
-    ValidTokens,←'⎕RL' '⎕FMT' '⎕CT' '⎕IO' '⎕NC' '⎕R' '⎕S'  '⎕C' '⎕DT' '⎕AV'
+    ValidTokens,←'⎕RL' '⎕FMT' '⎕CT' '⎕IO' '⎕NC' '⎕R' '⎕S' '⎕C' '⎕DT' '⎕AV'
     ValidTokens,←'⎕SIZE' '⎕TS' '⎕UCS' '⎕VFI' '⎕XML' '⎕PP' '⎕D' '⎕A' '⎕AVU'
     ValidTokens,←'⎕DIV' '⎕JSON' '⎕CR' '⎕NR' '⎕VR' '⎕AT' '⎕ATX' '⎕DR' '⎕DL' '⎕FR' '⎕WG' '⎕DCT' '⎕THIS'
     ValidTokens,¨←⊂⍬
@@ -278,19 +278,73 @@
           ⎕SIGNAL⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message'mésg)
       :EndIf
     ∇
-    ∇ ø←{á}sûre_NS ó ⍝ cover for ⎕NS (disallows going up the ns structure)
+    ∇ ø←{á}sûre_NS ó;badTókens;mésg;bádToken ⍝ cover for ⎕NS (disallows going up the ns structure)
       :If 900⌶⍬ ⋄ á←⊢ ⋄ :EndIf
-      ⎕SIGNAL(∨/'#⎕'∊∊á ó)⍴⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message' 'Install Dyalog to access namespaces up the hierarchy')
+     
+      badTókens←á ó∊⍛~'.⍺⍵∆⍙_ ',⎕D,⎕A,⎕C ⎕A
+      :If ×≢badTókens
+          mésg←'Identifiers using '
+          :For bádToken :In ∪badTókens
+              :If 1=≢bádToken
+                  mésg,←(1 ⎕JSON ⎕OPT('Charset' 'ASCII')('Dialect' 'JSON5')⊢bádToken),' (⎕UCS ',(⍕⎕UCS bádToken),')'
+              :Else
+                  mésg,←bádToken
+              :EndIf
+              mésg,←', '
+          :EndFor
+          mésg↓⍨←¯2
+          ⎕SIGNAL⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message'mésg)
+      :EndIf
+     
       ø←á ⎕NS ó
     ∇
-    ∇ ø←{á}sûre_VGET ó ⍝ cover for ⎕VGET (disallows going up the ns structure)
-      :If 900⌶⍬ ⋄ á←⊢ ⋄ :EndIf
-      ⎕SIGNAL(∨/'#⎕'∊∊á ó)⍴⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message' 'Install Dyalog to access namespaces up the hierarchy')
+    ∇ ø←{á}sûre_VGET ó;tókens;badTókens;mésg;bádToken ⍝ cover for ⎕VGET (disallows going up the ns structure)
+     
+      ⎕SIGNAL(⍬≡0⌿ó)⍴⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message' 'Install Dyalog to use numeric right arguments')
+     
+      :If 2≤≢⍴⊃⊆ó
+          tókens←∊⊃⊆ó
+      :Else
+          tókens←⊃∘⊆∘,¨∘⊆∘,ó
+      :EndIf
+      :If 900⌶⍬
+          á←⊢
+      :Else
+          tókens,←á
+      :EndIf
+      badTókens←tókens∊⍛~'.⍺⍵∆⍙_ ',⎕D,⎕A,⎕C ⎕A
+      :If ×≢badTókens
+          mésg←'Identifiers using '
+          :For bádToken :In ∪badTókens
+              mésg,←(1 ⎕JSON ⎕OPT('Charset' 'ASCII')('Dialect' 'JSON5')⊢bádToken),' (⎕UCS ',(⍕⎕UCS bádToken),'), '
+          :EndFor
+          mésg↓⍨←¯2
+          ⎕SIGNAL⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message'mésg)
+      :EndIf
+     
       ø←á ⎕VGET ó
     ∇
-    ∇ {ø}←{á}sûre_VSET ó ⍝ cover for ⎕VSET (disallows going up the ns structure)
-      :If 900⌶⍬ ⋄ á←⊢ ⋄ :EndIf
-      ⎕SIGNAL(∨/'#⎕'∊∊á ó)⍴⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message' 'Install Dyalog to access namespaces up the hierarchy')
+    ∇ {ø}←{á}sûre_VSET ó;tókens;badTókens;mésg;bádToken ⍝ cover for ⎕VSET (disallows going up the ns structure)
+      :If 2≤≢⍴⊃⊆ó
+          tókens←∊⊃⊆ó
+      :Else
+          tókens←⊃∘⊆∘,¨∘⊆∘,ó
+      :EndIf
+      :If 900⌶⍬
+          á←⊢
+      :Else
+          tókens,←á
+      :EndIf
+      badTókens←tókens∊⍛~'.⍺⍵∆⍙_ ',⎕D,⎕A,⎕C ⎕A
+      :If ×≢badTókens
+          mésg←'Identifiers using '
+          :For bádToken :In ∪badTókens
+              mésg,←(1 ⎕JSON ⎕OPT('Charset' 'ASCII')('Dialect' 'JSON5')⊢bádToken),' (⎕UCS ',(⍕⎕UCS bádToken),'), '
+          :EndFor
+          mésg↓⍨←¯2
+          ⎕SIGNAL⊂('EN' 11)('EM' 'NOT SUPPORTED')('Message'mésg)
+      :EndIf
+     
       ø←á ⎕VSET ó
     ∇
     :EndSection
